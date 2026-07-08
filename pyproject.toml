@@ -1,0 +1,14 @@
+[project]
+name = "jsonfmt-cli"
+version = "0.1.0"
+description = "Pretty-print JSON files and sort keys with optional in-place backups."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "hompsont80" }]
+dependencies = []
+
+[project.scripts]
+jsonfmt = "jsonfmt:main"
+
+[tool.setuptools]
+py-modules = ["jsonfmt"]
