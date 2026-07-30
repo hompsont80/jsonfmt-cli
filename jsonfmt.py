@@ -55,14 +55,20 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help=f'spaces per level (0-{MAX_INDENT})',
     )
     parser.add_argument(
+        '--backup-suffix',
+        default=DEFAULT_BACKUP_SUFFIX,
+        help='suffix for the backup copy',
+    )
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
         '--in-place',
         action='store_true',
         help='rewrite the file and keep a backup',
     )
-    parser.add_argument(
-        '--backup-suffix',
-        default=DEFAULT_BACKUP_SUFFIX,
-        help='suffix for the backup copy',
+    mode.add_argument(
+        '--check',
+        action='store_true',
+        help='report files that need formatting and exit 1',
     )
     return parser.parse_args(argv)
 
@@ -124,7 +130,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             exit_code = 1
             continue
 
-        if result.changed:
+        if args.check and result.changed:
+            print(f'jsonfmt: needs formatting: {path}', file=sys.stderr)
+            exit_code = 1
+        elif result.changed:
             action = 'rewrote' if result.backup else 'formatted'
             print(f'{action} {path}')
         else:

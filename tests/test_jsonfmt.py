@@ -32,6 +32,16 @@ class ProcessFileTest(unittest.TestCase):
             self.assertEqual(json.loads(content), {'a': 2, 'b': 1})
             self.assertLess(content.index('a'), content.index('b'))
 
+    def test_check_mode_reports_without_writing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'config.json'
+            original = '{"b": 1, "a": 2}'
+            path.write_text(original, encoding='utf-8')
+            code = jsonfmt.main([str(path), '--sort', '--check'])
+            self.assertEqual(code, 1)
+            self.assertEqual(path.read_text(encoding='utf-8'), original)
+            self.assertFalse(Path(str(path) + '.bak').exists())
+
     def test_invalid_indent_returns_two(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / 'config.json'
